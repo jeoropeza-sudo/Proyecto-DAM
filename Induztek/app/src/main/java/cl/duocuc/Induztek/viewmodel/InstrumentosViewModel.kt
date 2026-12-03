@@ -96,7 +96,7 @@ class InstrumentosViewModel(application: Application) : AndroidViewModel(applica
             try {
                 api.crearInstrumento(solicitud).exigirExito()
                 _estado.value = _estado.value.copy(
-                    cargando = false,
+                   cargando = false,
                     mensaje = "Instrumento creado.",
                     error = null
                 )
