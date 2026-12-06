@@ -2189,6 +2189,12 @@ class ProtocoloViewModel(application: Application) : AndroidViewModel(applicatio
                         }
                     )
                 }
+                NotificacionesLocales.notificarVisitaRegistrada(
+                    getApplication(),
+                    numeroOt,
+                    idsProtocolos.size,
+                    idsProtocolos.lastOrNull() ?: idVisitaRemota
+                )
                 recargarHistorial(idEquipo)
             } catch (error: ApiRequestException) {
                 _uiState.update {

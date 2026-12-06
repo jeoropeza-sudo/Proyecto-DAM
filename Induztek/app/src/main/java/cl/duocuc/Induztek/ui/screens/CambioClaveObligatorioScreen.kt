@@ -5,8 +5,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -17,8 +26,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import cl.duocuc.Induztek.R
 import cl.duocuc.Induztek.model.Usuario
 import cl.duocuc.Induztek.model.ValidarContrasena
 import cl.duocuc.Induztek.viewmodel.UsuariosViewModel
@@ -32,6 +45,9 @@ fun CambioClaveObligatorioScreen(
     var claveTemporal by remember { mutableStateOf("") }
     var claveNueva by remember { mutableStateOf("") }
     var repetirClave by remember { mutableStateOf("") }
+    var claveTemporalVisible by remember { mutableStateOf(false) }
+    var claveNuevaVisible by remember { mutableStateOf(false) }
+    var repetirClaveVisible by remember { mutableStateOf(false) }
     var errorTemporal by remember { mutableStateOf<String?>(null) }
     var errorNueva by remember { mutableStateOf<String?>(null) }
     var errorRepetir by remember { mutableStateOf<String?>(null) }
@@ -39,7 +55,12 @@ fun CambioClaveObligatorioScreen(
 
     Scaffold { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text("Cambia tu contraseña", style = MaterialTheme.typography.headlineSmall)
@@ -50,7 +71,22 @@ fun CambioClaveObligatorioScreen(
                 value = claveTemporal,
                 onValueChange = { claveTemporal = it; errorTemporal = null },
                 label = { Text("Contraseña temporal") },
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = if (claveTemporalVisible) {
+                    VisualTransformation.None
+                } else {
+                    PasswordVisualTransformation()
+                },
+                trailingIcon = {
+                    IconButton(onClick = { claveTemporalVisible = !claveTemporalVisible }) {
+                        Icon(
+                            imageVector = if (claveTemporalVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                            contentDescription = stringResource(
+                                if (claveTemporalVisible) R.string.cd_ocultar_contrasena else R.string.cd_mostrar_contrasena
+                            )
+                        )
+                    }
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 isError = errorTemporal != null,
                 supportingText = errorTemporal?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
                 singleLine = true,
@@ -60,7 +96,22 @@ fun CambioClaveObligatorioScreen(
                 value = claveNueva,
                 onValueChange = { claveNueva = it; errorNueva = null },
                 label = { Text("Nueva contraseña") },
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = if (claveNuevaVisible) {
+                    VisualTransformation.None
+                } else {
+                    PasswordVisualTransformation()
+                },
+                trailingIcon = {
+                    IconButton(onClick = { claveNuevaVisible = !claveNuevaVisible }) {
+                        Icon(
+                            imageVector = if (claveNuevaVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                            contentDescription = stringResource(
+                                if (claveNuevaVisible) R.string.cd_ocultar_contrasena else R.string.cd_mostrar_contrasena
+                            )
+                        )
+                    }
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 isError = errorNueva != null,
                 supportingText = errorNueva?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
                 singleLine = true,
@@ -74,7 +125,22 @@ fun CambioClaveObligatorioScreen(
                 value = repetirClave,
                 onValueChange = { repetirClave = it; errorRepetir = null },
                 label = { Text("Repetir nueva contraseña") },
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = if (repetirClaveVisible) {
+                    VisualTransformation.None
+                } else {
+                    PasswordVisualTransformation()
+                },
+                trailingIcon = {
+                    IconButton(onClick = { repetirClaveVisible = !repetirClaveVisible }) {
+                        Icon(
+                            imageVector = if (repetirClaveVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                            contentDescription = stringResource(
+                                if (repetirClaveVisible) R.string.cd_ocultar_contrasena else R.string.cd_mostrar_contrasena
+                            )
+                        )
+                    }
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 isError = errorRepetir != null,
                 supportingText = errorRepetir?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
                 singleLine = true,

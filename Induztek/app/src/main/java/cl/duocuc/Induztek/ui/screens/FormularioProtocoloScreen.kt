@@ -1,6 +1,7 @@
 package cl.duocuc.Induztek.ui.screens
 
 import android.graphics.Bitmap
+import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -45,6 +46,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -65,6 +67,7 @@ import cl.duocuc.Induztek.ui.components.TarjetaSeccion
 import cl.duocuc.Induztek.ui.theme.Dimens
 import cl.duocuc.Induztek.ui.theme.ErrorColor
 import cl.duocuc.Induztek.viewmodel.ProtocoloViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,12 +82,14 @@ fun FormularioProtocoloScreen(
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     var confirmarRegistro by remember { mutableStateOf(false) }
     var confirmarAgregarEquipo by remember { mutableStateOf(false) }
     var confirmarCerrarVisita by remember { mutableStateOf(false) }
     var evidenciaEquipo by rememberSaveable(uiState.idEquipo) { mutableStateOf<ByteArray?>(null) }
     var pasoActual by rememberSaveable { mutableStateOf(0) }
     var mensajePermisoCamara by remember { mutableStateOf<String?>(null) }
+    var accionNotificacionPendiente by remember { mutableStateOf<(() -> Unit)?>(null) }
     val launcherCamaraEquipo = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicturePreview()
     ) { bitmap: Bitmap? ->
@@ -100,6 +105,30 @@ fun FormularioProtocoloScreen(
             launcherCamaraEquipo.launch(null)
         } else {
             mensajePermisoCamara = "Se necesita permiso de cámara para fotografiar el equipo."
+        }
+    }
+    val launcherPermisoNotificaciones = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { concedido ->
+        val accion = accionNotificacionPendiente
+        accionNotificacionPendiente = null
+        if (!concedido) {
+            scope.launch {
+                snackbarHostState.showSnackbar(
+                    "El registro continuará, pero no recibirás notificaciones en este dispositivo."
+                )
+            }
+        }
+        accion?.invoke()
+    }
+    fun ejecutarConPermisoNotificaciones(accion: () -> Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !Permisos.tiene(context, Permisos.NOTIFICACIONES)
+        ) {
+            accionNotificacionPendiente = accion
+            launcherPermisoNotificaciones.launch(Permisos.NOTIFICACIONES)
+        } else {
+            accion()
         }
     }
     val esCliente = usuarioActivo?.rolCodigo.equals(Rol.CODIGO_CLIENTE, ignoreCase = true)
@@ -764,21 +793,23 @@ fun FormularioProtocoloScreen(
                 TextButton(
                     onClick = {
                         confirmarRegistro = false
-                        val registrado = viewModel.onRegistrarProtocolo(
-                            usuarioActivo.idUsuario,
-                            evidenciaEquipo = evidenciaEquipo
-                        )
-                        if (!registrado) {
-                            val estadoActualizado = viewModel.uiState.value
-                            pasoActual = if (
-                                estadoActualizado.mensajeErrorTemperatura != null ||
-                                estadoActualizado.mensajeErrorHumedad != null ||
-                                estadoActualizado.mensajeErrorDescripcionMantenimiento != null ||
-                                estadoActualizado.mensajeErrorFormulario?.startsWith("La fecha u hora") == true
-                            ) {
-                                1
-                            } else {
-                                2
+                        ejecutarConPermisoNotificaciones {
+                            val registrado = viewModel.onRegistrarProtocolo(
+                                usuarioActivo.idUsuario,
+                                evidenciaEquipo = evidenciaEquipo
+                            )
+                            if (!registrado) {
+                                val estadoActualizado = viewModel.uiState.value
+                                pasoActual = if (
+                                    estadoActualizado.mensajeErrorTemperatura != null ||
+                                    estadoActualizado.mensajeErrorHumedad != null ||
+                                    estadoActualizado.mensajeErrorDescripcionMantenimiento != null ||
+                                    estadoActualizado.mensajeErrorFormulario?.startsWith("La fecha u hora") == true
+                                ) {
+                                    1
+                                } else {
+                                    2
+                                }
                             }
                         }
                     }
@@ -852,7 +883,9 @@ fun FormularioProtocoloScreen(
                 TextButton(
                     onClick = {
                         confirmarCerrarVisita = false
-                        viewModel.cerrarVisita(usuarioActivo.idUsuario)
+                        ejecutarConPermisoNotificaciones {
+                            viewModel.cerrarVisita(usuarioActivo.idUsuario)
+                        }
                     }
                 ) {
                     Text("Cerrar y registrar")

@@ -1,5 +1,8 @@
 package cl.duocuc.Induztek.ui.screens
 
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,11 +28,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duocuc.Induztek.model.Rol
 import cl.duocuc.Induztek.model.Usuario
+import cl.duocuc.Induztek.permisos.Permisos
 import cl.duocuc.Induztek.viewmodel.InstrumentoAdministrativo
 import cl.duocuc.Induztek.viewmodel.InstrumentosViewModel
 
@@ -38,6 +43,7 @@ fun GestionInstrumentosScreen(
     usuarioActivo: Usuario?,
     viewModel: InstrumentosViewModel = viewModel()
 ) {
+    val context = LocalContext.current
     val estado by viewModel.estado.collectAsState()
     val puedeAdministrar = usuarioActivo?.rolCodigo.equals(Rol.CODIGO_INGENIERO, true) ||
         usuarioActivo?.rolCodigo.equals(Rol.CODIGO_JEFE_TECNICO, true)
@@ -52,6 +58,11 @@ fun GestionInstrumentosScreen(
     var laboratorio by remember { mutableStateOf("") }
     var certificado by remember { mutableStateOf("") }
     var errorFormulario by remember { mutableStateOf<String?>(null) }
+    val launcherPermisoNotificaciones = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        viewModel.crearInstrumento(nombre, marca, modelo, serie, tipoPrueba)
+    }
 
     if (instrumentoCalibracion != null) {
         AlertDialog(
@@ -187,7 +198,13 @@ fun GestionInstrumentosScreen(
                             errorFormulario = "Completa nombre, marca, modelo y número de serie."
                         } else {
                             errorFormulario = null
-                            viewModel.crearInstrumento(nombre, marca, modelo, serie, tipoPrueba)
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                !Permisos.tiene(context, Permisos.NOTIFICACIONES)
+                            ) {
+                                launcherPermisoNotificaciones.launch(Permisos.NOTIFICACIONES)
+                            } else {
+                                viewModel.crearInstrumento(nombre, marca, modelo, serie, tipoPrueba)
+                            }
                         }
                     },
                     enabled = !estado.cargando,

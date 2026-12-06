@@ -21,11 +21,6 @@ object NotificacionesLocales {
         numeroProtocolo: String,
         estado: String
     ) {
-        if (!Permisos.notificacionesHabilitadas(context)) return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            !Permisos.tiene(context, Manifest.permission.POST_NOTIFICATIONS)
-        ) return
-
         val textoEstado = when (estado) {
             "REGISTRADO_TERRENO" -> "registrado y pendiente de formalización"
             "OBSERVADO" -> "observado; requiere revisión"
@@ -33,12 +28,63 @@ object NotificacionesLocales {
             "ANULADO" -> "anulado"
             else -> estado.lowercase().replace('_', ' ')
         }
+        mostrar(
+            context = context,
+            id = numeroProtocolo.hashCode(),
+            titulo = "Actualización de protocolo",
+            mensaje = "El protocolo $numeroProtocolo fue $textoEstado."
+        )
+    }
+
+    fun notificarVisitaRegistrada(
+        context: Context,
+        numeroOt: String,
+        cantidadProtocolos: Int,
+        id: Long
+    ) {
+        val detalle = if (cantidadProtocolos == 1) {
+            "Se registró la visita OT-$numeroOt con 1 protocolo."
+        } else {
+            "Se registró la visita OT-$numeroOt con $cantidadProtocolos protocolos."
+        }
+        mostrar(
+            context = context,
+            id = id.hashCode(),
+            titulo = "Visita registrada",
+            mensaje = detalle
+        )
+    }
+
+    fun notificarInstrumentoCreado(
+        context: Context,
+        nombre: String,
+        numeroSerie: String
+    ) {
+        mostrar(
+            context = context,
+            id = numeroSerie.hashCode(),
+            titulo = "Instrumento registrado",
+            mensaje = "$nombre (S/N $numeroSerie) se agregó al inventario."
+        )
+    }
+
+    private fun mostrar(
+        context: Context,
+        id: Int,
+        titulo: String,
+        mensaje: String
+    ) {
+        if (!Permisos.notificacionesHabilitadas(context)) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !Permisos.tiene(context, Manifest.permission.POST_NOTIFICATIONS)
+        ) return
+
         val manager = context.getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
                 NotificationChannel(
                     ID_CANAL,
-                    "Estado de protocolos",
+                    "Actividad de Induztek",
                     NotificationManager.IMPORTANCE_DEFAULT
                 )
             )
@@ -47,22 +93,22 @@ object NotificacionesLocales {
         val intent = Intent(context, MainActivity::class.java)
         val pendingIntent = PendingIntent.getActivity(
             context,
-            numeroProtocolo.hashCode(),
+            id,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notificacion = NotificationCompat.Builder(context, ID_CANAL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Actualización de protocolo")
-            .setContentText("Protocolo $numeroProtocolo: $textoEstado.")
+            .setContentTitle(titulo)
+            .setContentText(mensaje)
             .setStyle(
                 NotificationCompat.BigTextStyle()
-                    .bigText("El protocolo $numeroProtocolo fue $textoEstado.")
+                    .bigText(mensaje)
             )
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()
 
-        manager.notify(numeroProtocolo.hashCode(), notificacion)
+        manager.notify(id, notificacion)
     }
 }

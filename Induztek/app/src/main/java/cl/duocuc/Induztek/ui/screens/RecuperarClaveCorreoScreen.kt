@@ -6,14 +6,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -29,9 +35,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import cl.duocuc.Induztek.R
 import cl.duocuc.Induztek.model.ValidarContrasena
 import cl.duocuc.Induztek.ui.components.MarcaCompacta
 import cl.duocuc.Induztek.viewmodel.UsuariosViewModel
@@ -47,6 +56,8 @@ fun RecuperarClaveCorreoScreen(
     var codigo by remember { mutableStateOf("") }
     var claveNueva by remember { mutableStateOf("") }
     var repetirClave by remember { mutableStateOf("") }
+    var claveNuevaVisible by remember { mutableStateOf(false) }
+    var repetirClaveVisible by remember { mutableStateOf(false) }
     var errorValidacion by remember { mutableStateOf<String?>(null) }
     val estado by viewModel.recuperacion.collectAsState()
 
@@ -87,6 +98,7 @@ fun RecuperarClaveCorreoScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -146,8 +158,23 @@ fun RecuperarClaveCorreoScreen(
                         errorValidacion = null
                     },
                     label = { Text("Nueva contraseña") },
-                    visualTransformation = PasswordVisualTransformation(),
+                    visualTransformation = if (claveNuevaVisible) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                    trailingIcon = {
+                        IconButton(onClick = { claveNuevaVisible = !claveNuevaVisible }) {
+                            Icon(
+                                imageVector = if (claveNuevaVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                contentDescription = stringResource(
+                                    if (claveNuevaVisible) R.string.cd_ocultar_contrasena else R.string.cd_mostrar_contrasena
+                                )
+                            )
+                        }
+                    },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
@@ -157,8 +184,23 @@ fun RecuperarClaveCorreoScreen(
                         errorValidacion = null
                     },
                     label = { Text("Repetir contraseña") },
-                    visualTransformation = PasswordVisualTransformation(),
+                    visualTransformation = if (repetirClaveVisible) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                    trailingIcon = {
+                        IconButton(onClick = { repetirClaveVisible = !repetirClaveVisible }) {
+                            Icon(
+                                imageVector = if (repetirClaveVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                contentDescription = stringResource(
+                                    if (repetirClaveVisible) R.string.cd_ocultar_contrasena else R.string.cd_mostrar_contrasena
+                                )
+                            )
+                        }
+                    },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Button(

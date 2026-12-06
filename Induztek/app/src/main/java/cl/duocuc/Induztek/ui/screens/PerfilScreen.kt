@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -35,6 +36,11 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -60,6 +66,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import cl.duocuc.Induztek.permisos.Permisos
 import cl.duocuc.Induztek.data.ConvertidorImagen
@@ -105,6 +112,9 @@ fun PerfilScreen(
     var claveActual by remember { mutableStateOf("") }
     var claveNueva by remember { mutableStateOf("") }
     var claveConfirmar by remember { mutableStateOf("") }
+    var claveActualVisible by remember { mutableStateOf(false) }
+    var claveNuevaVisible by remember { mutableStateOf(false) }
+    var claveConfirmarVisible by remember { mutableStateOf(false) }
     var errorClave by remember { mutableStateOf<String?>(null) }
     var cambiandoClave by remember { mutableStateOf(false) }
     val claveEvaluada = claveNueva.trim()
@@ -224,6 +234,7 @@ fun PerfilScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(Dimens.espacioPantalla),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -232,18 +243,9 @@ fun PerfilScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(240.dp)
+                    .height(140.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = painterResource(R.drawable.portada_perfil),
-                    contentDescription = stringResource(R.string.cd_portada),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp)
-                        .clip(RoundedCornerShape(20.dp)),
-                    contentScale = ContentScale.Crop
-                )
-
                 val bitmapFoto = usuarioActivo?.avatar?.let { ConvertidorImagen.aBitmap(it) }
                 Box(
                     modifier = Modifier
@@ -445,7 +447,22 @@ fun PerfilScreen(
                             value = claveActual,
                             onValueChange = { claveActual = it; errorClave = null },
                             label = { Text("Contraseña Actual") },
-                            visualTransformation = PasswordVisualTransformation(),
+                            visualTransformation = if (claveActualVisible) {
+                                VisualTransformation.None
+                            } else {
+                                PasswordVisualTransformation()
+                            },
+                            trailingIcon = {
+                                IconButton(onClick = { claveActualVisible = !claveActualVisible }) {
+                                    Icon(
+                                        imageVector = if (claveActualVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                        contentDescription = stringResource(
+                                            if (claveActualVisible) R.string.cd_ocultar_contrasena else R.string.cd_mostrar_contrasena
+                                        )
+                                    )
+                                }
+                            },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                             modifier = Modifier.fillMaxWidth(),
                             shape = EstilosCampo.forma,
                             colors = EstilosCampo.colores()
@@ -455,7 +472,22 @@ fun PerfilScreen(
                             value = claveNueva,
                             onValueChange = { claveNueva = it; errorClave = null },
                             label = { Text("Nueva Contraseña") },
-                            visualTransformation = PasswordVisualTransformation(),
+                            visualTransformation = if (claveNuevaVisible) {
+                                VisualTransformation.None
+                            } else {
+                                PasswordVisualTransformation()
+                            },
+                            trailingIcon = {
+                                IconButton(onClick = { claveNuevaVisible = !claveNuevaVisible }) {
+                                    Icon(
+                                        imageVector = if (claveNuevaVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                        contentDescription = stringResource(
+                                            if (claveNuevaVisible) R.string.cd_ocultar_contrasena else R.string.cd_mostrar_contrasena
+                                        )
+                                    )
+                                }
+                            },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                             modifier = Modifier.fillMaxWidth(),
                             shape = EstilosCampo.forma,
                             colors = EstilosCampo.colores(),
@@ -490,7 +522,22 @@ fun PerfilScreen(
                             value = claveConfirmar,
                             onValueChange = { claveConfirmar = it; errorClave = null },
                             label = { Text("Confirmar Nueva Contraseña") },
-                            visualTransformation = PasswordVisualTransformation(),
+                            visualTransformation = if (claveConfirmarVisible) {
+                                VisualTransformation.None
+                            } else {
+                                PasswordVisualTransformation()
+                            },
+                            trailingIcon = {
+                                IconButton(onClick = { claveConfirmarVisible = !claveConfirmarVisible }) {
+                                    Icon(
+                                        imageVector = if (claveConfirmarVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                        contentDescription = stringResource(
+                                            if (claveConfirmarVisible) R.string.cd_ocultar_contrasena else R.string.cd_mostrar_contrasena
+                                        )
+                                    )
+                                }
+                            },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                             modifier = Modifier.fillMaxWidth(),
                             shape = EstilosCampo.forma,
                             colors = EstilosCampo.colores()

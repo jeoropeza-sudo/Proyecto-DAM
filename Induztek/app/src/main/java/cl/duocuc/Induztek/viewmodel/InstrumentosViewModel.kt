@@ -7,6 +7,7 @@ import cl.duocuc.Induztek.data.remote.ApiRequestException
 import cl.duocuc.Induztek.data.remote.RetrofitClient
 import cl.duocuc.Induztek.data.remote.exigirCuerpo
 import cl.duocuc.Induztek.data.remote.exigirExito
+import cl.duocuc.Induztek.notificaciones.NotificacionesLocales
 import com.google.gson.JsonObject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -95,8 +96,13 @@ class InstrumentosViewModel(application: Application) : AndroidViewModel(applica
         viewModelScope.launch {
             try {
                 api.crearInstrumento(solicitud).exigirExito()
+                NotificacionesLocales.notificarInstrumentoCreado(
+                    getApplication(),
+                    nombre.trim(),
+                    numeroSerie.trim()
+                )
                 _estado.value = _estado.value.copy(
-                   cargando = false,
+                    cargando = false,
                     mensaje = "Instrumento creado.",
                     error = null
                 )
