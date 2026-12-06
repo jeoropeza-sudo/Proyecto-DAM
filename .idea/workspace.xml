@@ -4,7 +4,14 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="10bfc234-5a8d-4312-bc8f-8268f5a59793" name="Changes" comment="" />
+    <list default="true" id="10bfc234-5a8d-4312-bc8f-8268f5a59793" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/Induztek/app/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/Induztek/app/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Induztek/app/src/androidTest/java/cl/duocuc/Induztek/viewmodel/ProtocoloViewModelTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/Induztek/app/src/test/java/cl/duocuc/ProtocoloViewModelTest.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Induztek/app/src/androidTest/java/cl/duocuc/Induztek/viewmodel/UsuariosViewModelTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/Induztek/app/src/test/java/cl/duocuc/UsuariosViewModelTest.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Induztek/app/src/main/java/cl/duocuc/Induztek/notificaciones/NotificacionesLocales.kt" beforeDir="false" afterPath="$PROJECT_DIR$/Induztek/app/src/main/java/cl/duocuc/Induztek/notificaciones/NotificacionesLocales.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Induztek/app/src/main/java/cl/duocuc/Induztek/ui/screens/ComprobanteTerrenoScreen.kt" beforeDir="false" afterPath="$PROJECT_DIR$/Induztek/app/src/main/java/cl/duocuc/Induztek/ui/screens/ComprobanteTerrenoScreen.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Induztek/app/src/main/java/cl/duocuc/Induztek/ui/screens/FormularioProtocoloScreen.kt" beforeDir="false" afterPath="$PROJECT_DIR$/Induztek/app/src/main/java/cl/duocuc/Induztek/ui/screens/FormularioProtocoloScreen.kt" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -40,6 +47,7 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "CidrDebugProfileConversion": "true",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.cidr.known.project.marker": "true",
     "RunOnceActivity.git.unshallow": "true",

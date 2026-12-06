@@ -1,5 +1,8 @@
 package cl.duocuc.Induztek.ui.screens
 
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +30,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,6 +41,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,6 +50,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,6 +59,7 @@ import cl.duocuc.Induztek.model.Rol
 import cl.duocuc.Induztek.model.Usuario
 import cl.duocuc.Induztek.model.ProtocoloTerreno
 import cl.duocuc.Induztek.data.ConvertidorImagen
+import cl.duocuc.Induztek.permisos.Permisos
 import cl.duocuc.Induztek.ui.components.LogoInduztek
 import cl.duocuc.Induztek.ui.components.MarcaCompacta
 import cl.duocuc.Induztek.ui.theme.Dimens
@@ -69,17 +76,44 @@ fun ComprobanteTerrenoScreen(
     usuarioActivo: Usuario?,
     onVolver: () -> Unit
 ) {
+    val context = LocalContext.current
     val errorLecturaRemota by viewModel.errorLecturaRemota.collectAsState()
     var protocolo by remember(idProtocolo) { mutableStateOf<ProtocoloTerreno?>(null) }
     var motivoRevision by remember(idProtocolo) { mutableStateOf("") }
     var mensajeRevision by remember(idProtocolo) { mutableStateOf<String?>(null) }
     var accionRevisionPendiente by remember { mutableStateOf<String?>(null) }
+    var solicitudPermisoNotificacionesRealizada by rememberSaveable(idProtocolo) {
+        mutableStateOf(false)
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val esCliente = usuarioActivo?.rolCodigo.equals(
         Rol.CODIGO_CLIENTE,
         ignoreCase = true
     )
+    val esIngenieria = usuarioActivo?.rolCodigo.equals(
+        Rol.CODIGO_INGENIERO,
+        ignoreCase = true
+    ) || usuarioActivo?.rolCodigo.equals(
+        Rol.CODIGO_JEFE_TECNICO,
+        ignoreCase = true
+    )
+    val launcherPermisoNotificaciones = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { concedido ->
+        if (!concedido) {
+            scope.launch {
+                val resultado = snackbarHostState.showSnackbar(
+                    message = "Sin permiso no recibirás notificaciones de cambios de protocolo.",
+                    actionLabel = "Abrir ajustes",
+                    withDismissAction = true
+                )
+                if (resultado == SnackbarResult.ActionPerformed) {
+                    Permisos.abrirAjustes(context)
+                }
+            }
+        }
+    }
 
     fun cambiarEstadoProtocolo(estadoNuevo: String) {
         val usuarioRevisor = usuarioActivo
@@ -122,6 +156,20 @@ fun ComprobanteTerrenoScreen(
 
     LaunchedEffect(idProtocolo, usuarioActivo) {
         protocolo = viewModel.cargarDetalleProtocoloVisible(idProtocolo, usuarioActivo)
+    }
+    LaunchedEffect(idProtocolo, usuarioActivo, protocolo?.estado) {
+        val estado = protocolo?.let { EstadoProtocolo.desdeCodigo(it.estado) }
+        if (
+            esIngenieria &&
+            (estado == EstadoProtocolo.REGISTRADO_TERRENO ||
+                estado == EstadoProtocolo.OBSERVADO) &&
+            !solicitudPermisoNotificacionesRealizada &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !Permisos.tiene(context, Permisos.NOTIFICACIONES)
+        ) {
+            solicitudPermisoNotificacionesRealizada = true
+            launcherPermisoNotificaciones.launch(Permisos.NOTIFICACIONES)
+        }
     }
     LaunchedEffect(mensajeRevision) {
         mensajeRevision?.let {
@@ -334,7 +382,7 @@ fun ComprobanteTerrenoScreen(
             }
 
             if (
-                usuarioActivo?.rolCodigo in setOf("INGENIERO", "JEFE_TECNICO") &&
+                esIngenieria &&
                 estado in setOf(EstadoProtocolo.REGISTRADO_TERRENO, EstadoProtocolo.OBSERVADO)
             ) {
                 HorizontalDivider()

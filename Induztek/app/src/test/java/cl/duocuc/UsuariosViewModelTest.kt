@@ -1,4 +1,4 @@
-package cl.duocuc.Induztek.viewmodel
+package cl.duocuc
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
@@ -7,9 +7,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
-import androidx.test.ext.junit.runners.AndroidJUnit4
+import cl.duocuc.Induztek.viewmodel.UsuariosViewModel
+import org.robolectric.RobolectricTestRunner
 
-@RunWith(AndroidJUnit4::class)
+@RunWith(RobolectricTestRunner::class)
 class UsuariosViewModelTest {
 
     private fun crearViewModel(): UsuariosViewModel {

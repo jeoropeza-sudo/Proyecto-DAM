@@ -52,7 +52,7 @@ object NotificacionesLocales {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notificacion = NotificationCompat.Builder(context, ID_CANAL)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Actualización de protocolo")
             .setContentText("Protocolo $numeroProtocolo: $textoEstado.")
             .setStyle(

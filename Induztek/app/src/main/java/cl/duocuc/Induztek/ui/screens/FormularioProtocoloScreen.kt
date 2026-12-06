@@ -1,6 +1,5 @@
 package cl.duocuc.Induztek.ui.screens
 
-import android.os.Build
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -86,9 +85,6 @@ fun FormularioProtocoloScreen(
     var evidenciaEquipo by rememberSaveable(uiState.idEquipo) { mutableStateOf<ByteArray?>(null) }
     var pasoActual by rememberSaveable { mutableStateOf(0) }
     var mensajePermisoCamara by remember { mutableStateOf<String?>(null) }
-    val launcherPermisoNotificaciones = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) {}
     val launcherCamaraEquipo = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicturePreview()
     ) { bitmap: Bitmap? ->
@@ -144,11 +140,6 @@ fun FormularioProtocoloScreen(
     LaunchedEffect(usuarioActivo) {
         if (usuarioActivo != null) {
             viewModel.inicializarParaUsuario(usuarioActivo)
-            if (!esCliente && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                !Permisos.tiene(context, Permisos.NOTIFICACIONES)
-            ) {
-                launcherPermisoNotificaciones.launch(Permisos.NOTIFICACIONES)
-            }
         }
     }
 
