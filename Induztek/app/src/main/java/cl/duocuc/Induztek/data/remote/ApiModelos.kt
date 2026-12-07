@@ -25,7 +25,8 @@ data class UsuarioResponse(
     val rolNombre: String,
     val activo: Boolean,
     val debeCambiarClave: Boolean,
-    val avatarUrl: String?
+    val avatarUrl: String?,
+    val cargo: String? = null
 )
 
 data class SolicitudCorreoRecuperacion(val correo: String)

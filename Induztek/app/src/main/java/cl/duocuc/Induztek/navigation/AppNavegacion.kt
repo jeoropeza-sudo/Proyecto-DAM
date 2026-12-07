@@ -355,6 +355,9 @@ fun AppNavegacion(
                     onCrearCuenta = { navController.navigate(Ruta.CrearCuenta.ruta) },
                     onGestionarInstalaciones = {
                         navController.navigate(Ruta.GestionInstalaciones.ruta)
+                    },
+                    onGestionarInstrumentos = {
+                        navController.navigate(Ruta.GestionInstrumentos.ruta)
                     }
                 )
             }

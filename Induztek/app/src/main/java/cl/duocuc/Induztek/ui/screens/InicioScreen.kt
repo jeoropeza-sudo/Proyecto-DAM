@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assignment
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.History
@@ -54,7 +55,8 @@ fun InicioScreen(
     onAbrirHistorial: () -> Unit,
     onAbrirAsignaciones: () -> Unit,
     onCrearCuenta: () -> Unit,
-    onGestionarInstalaciones: () -> Unit
+    onGestionarInstalaciones: () -> Unit,
+    onGestionarInstrumentos: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val rol = usuarioActivo?.rolCodigo.orEmpty()
@@ -123,74 +125,84 @@ fun InicioScreen(
                     destacado = true
                 )
             }
-        } else {
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (esTecnico && uiState.instalacionesDisponibles.isEmpty()) {
-                        PanelInicio(
-                            titulo = "Aún no tienes instalaciones asignadas",
-                            texto = "Pide a Ingeniería o Jefatura Técnica que te asigne una instalación. Luego podrás registrar sus protocolos."
-                        )
-                    } else if (esTecnico) {
-                        Text(
-                            "Puedes registrar protocolos en las instalaciones que te asignaron.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
+        }
 
+        if (esTecnico && uiState.instalacionesDisponibles.isEmpty()) {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        "Accesos rápidos",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    val acciones = when {
-                        clienteSinEmpresa -> emptyList()
-                        esCliente -> listOf(
-                            AccionInicio("Mi Portal", "Ver equipos y protocolos", Icons.Filled.Business, onAbrirPortalCliente)
-                        )
-                        esTecnico -> listOf(
-                            AccionInicio(
-                                "Registrar",
-                                "Nuevo protocolo",
-                                Icons.Filled.Description,
-                                onAbrirProtocolo,
-                                habilitada = uiState.instalacionesDisponibles.isNotEmpty()
-                            ),
-                            AccionInicio("Historial", "Consultar equipos", Icons.Filled.History, onAbrirHistorial)
-                        )
-                        puedeAsignar -> buildList {
-                            add(AccionInicio("Registrar", "Nuevo protocolo", Icons.Filled.Description, onAbrirProtocolo))
-                            add(AccionInicio("Historial", "Consultar equipos", Icons.Filled.History, onAbrirHistorial))
-                            add(AccionInicio("Asignaciones", "Técnicos y equipos", Icons.Filled.Assignment, onAbrirAsignaciones))
-                            add(AccionInicio("Crear cuenta", "Usuario y empresa cliente", Icons.Filled.PersonAdd, onCrearCuenta))
-                            add(AccionInicio("Instalaciones", "Crear plantas o sucursales", Icons.Filled.Business, onGestionarInstalaciones))
-                        }
-                        else -> emptyList()
-                    }
-                    acciones.chunked(2).forEachIndexed { filaIndex, fila ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            fila.forEachIndexed { columnaIndex, accion ->
-                                BotonAccesoInicio(
-                                    accion = accion.copy(estilo = (filaIndex * 2 + columnaIndex) % 3),
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                            if (fila.size == 1) {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
-                }
+                PanelInicio(
+                    titulo = "Aún no tienes instalaciones asignadas",
+                    texto = "Pide a Ingeniería o Jefatura Técnica que te asigne una instalación. Luego podrás registrar sus protocolos."
+                )
+            }
+        } else if (esTecnico) {
+            item {
+                Text(
+                    "Puedes registrar protocolos en las instalaciones que te asignaron.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
+
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Accesos rápidos",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                val acciones = when {
+                    esCliente -> listOf(
+                        AccionInicio(
+                            "Mi Portal",
+                            "Ver equipos y protocolos",
+                            Icons.Filled.Business,
+                            onAbrirPortalCliente
+                        ),
+                        AccionInicio(
+                            "Historial",
+                            "Consultar protocolos",
+                            Icons.Filled.History,
+                            onAbrirHistorial
+                        )
+                    )
+                    esTecnico -> listOf(
+                        AccionInicio(
+                            "Registrar",
+                            "Nuevo protocolo",
+                            Icons.Filled.Description,
+                            onAbrirProtocolo
+                        ),
+                        AccionInicio("Historial", "Consultar equipos", Icons.Filled.History, onAbrirHistorial)
+                    )
+                    puedeAsignar -> buildList {
+                        add(AccionInicio("Registrar", "Nuevo protocolo", Icons.Filled.Description, onAbrirProtocolo))
+                        add(AccionInicio("Historial", "Consultar equipos", Icons.Filled.History, onAbrirHistorial))
+                        add(AccionInicio("Asignaciones", "Técnicos y equipos", Icons.Filled.Assignment, onAbrirAsignaciones))
+                        add(AccionInicio("Crear cuenta", "Usuario y empresa cliente", Icons.Filled.PersonAdd, onCrearCuenta))
+                        add(AccionInicio("Instalaciones", "Crear plantas o sucursales", Icons.Filled.Business, onGestionarInstalaciones))
+                        add(AccionInicio("Instrumentos", "Gestionar instrumentos", Icons.Filled.Build, onGestionarInstrumentos))
+                    }
+                    else -> emptyList()
+                }
+                acciones.chunked(2).forEachIndexed { filaIndex, fila ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        fila.forEachIndexed { columnaIndex, accion ->
+                            BotonAccesoInicio(
+                                accion = accion.copy(estilo = (filaIndex * 2 + columnaIndex) % 3),
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        if (fila.size == 1) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+                }
+            }
         }
     }
 }

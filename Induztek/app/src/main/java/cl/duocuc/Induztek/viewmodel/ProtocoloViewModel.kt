@@ -417,14 +417,7 @@ class ProtocoloViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     private fun convertirUsuario(respuesta: cl.duocuc.Induztek.data.remote.UsuarioResponse): Usuario {
-        val rolTexto = respuesta.rolNombre.uppercase().replace(" ", "_").replace("-", "_")
-        val rol = when {
-            rolTexto.contains("JEFE") && rolTexto.contains("TECN") -> Rol.CODIGO_JEFE_TECNICO
-            rolTexto.contains("INGEN") -> Rol.CODIGO_INGENIERO
-            rolTexto.contains("TECN") -> Rol.CODIGO_TECNICO
-            rolTexto.contains("CLIENT") -> Rol.CODIGO_CLIENTE
-            else -> rolTexto
-        }
+        val rol = Rol.codigoDesdeNombre(respuesta.rolNombre)
         val nombre = listOf(respuesta.nombre, respuesta.apellido.orEmpty())
             .filter(String::isNotBlank).joinToString(" ")
         return Usuario(

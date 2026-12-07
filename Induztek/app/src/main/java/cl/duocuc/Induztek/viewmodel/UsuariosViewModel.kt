@@ -63,7 +63,11 @@ class UsuariosViewModel(application: Application) : AndroidViewModel(application
                 try {
                     val usuarioRemoto = repositorioUsuarios.usuario(idUsuario)
                     val usuario = convertirUsuario(usuarioRemoto).copy(
-                        avatar = repositorioAvatar.obtener(idUsuario)
+                        avatar = if (usuarioRemoto.debeCambiarClave) {
+                            null
+                        } else {
+                            repositorioAvatar.obtener(idUsuario)
+                        }
                     )
                     if (usuario.activo) {
                         _usuarioActual.value = usuario
@@ -102,8 +106,14 @@ class UsuariosViewModel(application: Application) : AndroidViewModel(application
                 val respuesta = repositorioUsuarios.iniciarSesion(correo, clave)
                 sesionPreferencias.guardar(respuesta.usuarioId)
                 sesionPreferencias.guardarToken(respuesta.token)
-                val perfil = convertirUsuario(repositorioUsuarios.usuario(respuesta.usuarioId)).copy(
-                    avatar = repositorioAvatar.obtener(respuesta.usuarioId)
+                val usuarioRemoto = repositorioUsuarios.usuario(respuesta.usuarioId)
+                val perfilConvertido = convertirUsuario(usuarioRemoto)
+                val perfil = perfilConvertido.copy(
+                    avatar = if (respuesta.primerIngreso || perfilConvertido.debeCambiarContrasena) {
+                        null
+                    } else {
+                        repositorioAvatar.obtener(respuesta.usuarioId)
+                    }
                 )
                 if (!perfil.activo) {
                     sesionPreferencias.borrar()
@@ -192,16 +202,7 @@ class UsuariosViewModel(application: Application) : AndroidViewModel(application
     }
 
     private fun convertirUsuario(respuesta: cl.duocuc.Induztek.data.remote.UsuarioResponse): Usuario {
-        val rolTexto = respuesta.rolNombre.uppercase()
-            .replace(" ", "_")
-            .replace("-", "_")
-        val rol = when {
-            rolTexto.contains("JEFE") && rolTexto.contains("TECN") -> Rol.CODIGO_JEFE_TECNICO
-            rolTexto.contains("INGEN") -> Rol.CODIGO_INGENIERO
-            rolTexto.contains("TECN") -> Rol.CODIGO_TECNICO
-            rolTexto.contains("CLIENT") -> Rol.CODIGO_CLIENTE
-            else -> rolTexto
-        }
+        val rol = Rol.codigoDesdeNombre(respuesta.rolNombre)
         val nombreCompleto = respuesta.nombre.trim()
         val apellido = respuesta.apellido.orEmpty().trim()
         val nombre = if (apellido.isBlank()) nombreCompleto else "$nombreCompleto $apellido"
